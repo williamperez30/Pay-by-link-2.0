@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay by Link — Verifone Central</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --vf:#004EEF;--vf50:#EFF4FE;--vf100:#DDEAFD;--vf200:#A8C0FA;--vf600:#0041C7;--vf700:#00369B;
+  --n50:#F7F8FA;--n100:#EDEEF2;--n150:#E0E2E8;--n200:#CDD0D8;--n300:#A8AEBE;--n400:#9198AC;--n500:#737888;--n600:#5D6273;--n700:#4A4F61;--n900:#1A1D27;
+  --gr:#059669;--grbg:#ECFDF5;--grtx:#065F46;
+  --re:#DC2B6E;--rebg:#FFF0F6;--retx:#9D174D;
+  --am:#D97706;--ambg:#FFFBEB;--amtx:#92400E;
+  --pu:#7C3AED;--pubg:#F5F3FF;--putx:#4C1D95;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,'SF Pro Text','Segoe UI',system-ui,sans-serif;background:var(--n50);color:var(--n900);font-size:13px;line-height:1.5}
+
+/* ── CHROME BAR ── */
+.chrome-bar{height:44px;background:#EBEBEB;border-bottom:1px solid #D0D0D0;display:flex;align-items:center;padding:0 14px;gap:0;flex-shrink:0;user-select:none}
+.traffic{display:flex;gap:5px;align-items:center;margin-right:10px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#FF5F57}.dot-y{background:#FFBD2E}.dot-g{background:#28C840}
+.nav-btns{display:flex;gap:2px;margin-right:10px}
+.nav-btn{width:28px;height:26px;border:none;background:none;cursor:pointer;border-radius:5px;color:#666;display:flex;align-items:center;justify-content:center;font-size:15px}
+.nav-btn:hover:not(:disabled){background:rgba(0,0,0,.08)}
+.nav-btn:disabled{opacity:.35;cursor:default}
+.omni-outer{flex:1;display:flex;justify-content:center;margin:0 12px}
+.omni-bar{height:28px;background:#fff;border:1px solid #C0C0C0;border-radius:7px;display:flex;align-items:center;padding:0 10px;gap:6px;min-width:300px;max-width:500px;width:100%}
+.omni-bar i{font-size:11px;color:#888;flex-shrink:0}
+.omni-url{font-size:12px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.host{font-weight:500}.path{color:#888}
+.chrome-acts{display:flex;gap:2px;margin-left:10px}
+.chrome-btn{width:28px;height:26px;border:none;background:none;cursor:pointer;border-radius:5px;color:#666;display:flex;align-items:center;justify-content:center;font-size:15px}
+.chrome-btn:hover{background:rgba(0,0,0,.08)}
+
+/* ── TAB BAR ── */
+.tab-bar{height:36px;background:#DEE1E6;display:flex;align-items:flex-end;padding:0 0 0 76px;flex-shrink:0}
+.tab{height:32px;min-width:200px;max-width:260px;background:#F5F5F5;border-radius:8px 8px 0 0;display:flex;align-items:center;padding:0 12px;gap:7px;font-size:12px;color:#1a1a1a;font-weight:500}
+.tab-fav{width:14px;height:14px;background:var(--vf);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tab-fav svg{width:8px;height:8px}
+.tab-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-x{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888;font-size:10px}
+
+/* ── APP SHELL ── */
+.app{display:flex;flex:1;overflow:hidden;min-height:0}
+#browser-viewport{position:relative;flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.tbar{height:54px;background:#fff;border-bottom:1px solid var(--n150);display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;z-index:50;position:relative}
+.tbar-left{position:absolute;left:16px;display:flex;align-items:center;gap:6px}
+.tbar-right{position:absolute;right:16px;display:flex;align-items:center;gap:6px}
+.bc{display:flex;align-items:center;gap:6px;font-size:13px}
+.bc-seg{color:var(--n400)}.bc-cur{color:var(--n900);font-weight:500}.bc-sep{color:var(--n200)}.bc-link{cursor:pointer;transition:color .12s}.bc-link:hover{color:var(--vf)}
+.ic-btn{width:32px;height:32px;border:none;background:none;cursor:pointer;border-radius:7px;color:var(--n400);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+.ic-btn:hover{background:var(--n50);color:var(--n700)}
+.ndot{position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--re);border-radius:50%;border:1.5px solid #fff}
+.avi-btn{width:32px;height:32px;border-radius:50%;background:var(--vf100);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--vf700)}
+.tbtn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:40px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;border:none;white-space:nowrap;transition:background .12s}
+.tbtn-p{background:var(--vf);color:#fff}.tbtn-p:hover{background:var(--vf600)}
+.tbtn-g{background:none;color:var(--n700);border:1px solid var(--n200)}.tbtn-g:hover{background:var(--n50)}
+
+/* ── MAIN CONTENT AREA ── */
+.main-wrap{flex:1;overflow-y:auto;padding:28px 0;min-height:0}
+
+/* ── PAGE HEADER ── */
+.sh{padding:0 0 20px;display:flex;align-items:center;gap:14px}
+.sh-ic{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px}
+.sh-title{font-size:24px;font-weight:600;color:var(--n900);letter-spacing:-.02em}
+.sh-desc{font-size:12px;color:var(--n500);margin-top:2px}
+.sh-acts{margin-left:auto;display:flex;gap:8px;flex-shrink:0}
+
+/* ── KPI ROW ── */
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.kc{background:#fff;border:1px solid var(--n150);border-radius:12px;padding:18px 18px 16px 20px;display:flex;gap:0;position:relative;overflow:hidden}
+.kc-bar{width:3px;border-radius:999px;flex-shrink:0;margin-right:16px;align-self:stretch}
+.kc-inner{flex:1;min-width:0}
+.kc-lbl{font-size:12px;font-weight:500;color:var(--n500);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-val{font-size:28px;font-weight:700;color:var(--n900);letter-spacing:-.04em;line-height:1;margin-bottom:8px}
+.kc-dl{font-size:12px;font-weight:600;display:inline}
+.kc-dl.up{color:var(--gr)}.kc-dl.dn{color:var(--re)}.kc-dl.nt{color:var(--n400)}
+.kc-dl-txt{font-size:12px;color:var(--n400);font-weight:400;margin-left:4px}
+
+/* ── TABLE TOOLBAR ── */
+.tt{display:flex;align-items:center;gap:8px;padding:6px 0 10px;flex-wrap:wrap}
+.tt-l{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
+.tt-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tt-filters{display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:40px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid var(--vf);background:var(--vf100);color:var(--vf);transition:background .12s}
+.tt-filters:hover{background:var(--vf200)}
+.tt-tz{font-size:11px;color:var(--n400);display:flex;align-items:center;gap:4px}
+
+/* ── DATA TABLE ── */
+.dtable-outer{position:relative;margin-bottom:20px}
+.dtable-wrap{background:#fff;border:1px solid var(--n150);border-radius:12px;overflow:hidden;position:relative;height:calc(100vh - 400px);min-height:380px;display:flex;flex-direction:column}
+.cp-vtab{position:absolute;top:0;right:0;width:22px;background:#fff;border-left:1px solid var(--n150);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:14px 0;z-index:25;bottom:0}
+.cp-vtab-lbl{writing-mode:vertical-rl;font-size:10px;font-weight:600;color:var(--n400);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.dtable-scroll{overflow-x:auto;overflow-y:auto;flex:1;position:relative}
+.dtable-scroll::-webkit-scrollbar{width:5px;height:5px}
+.dtable-scroll::-webkit-scrollbar-thumb{background:var(--n200);border-radius:999px}
+.dtable{width:100%;border-collapse:collapse;table-layout:fixed}
+.dtable thead{position:sticky;top:0;z-index:2}
+.dtable tbody td{padding:0 14px;vertical-align:middle}
+.dtable th{padding:0 14px;height:42px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--n400);background:var(--n50);border-bottom:1px solid var(--n150);white-space:nowrap;position:relative;user-select:none}
+.dtable tbody tr{border-bottom:1px solid #F4F5F7;cursor:pointer;transition:background .1s;height:58px}
+.dtable tbody tr:hover{background:#EEF2FF}
+.dtable tbody tr:last-child{border-bottom:none}
+.dtable tbody td{padding:9px 14px;color:var(--n700);font-size:14px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtable tbody td.s{color:var(--n900);font-weight:500}
+.dtable tbody td.m{font-family:ui-monospace,monospace;font-size:13px;font-weight:400;color:var(--n400)}
+.tr-arrow{color:var(--n200);font-size:14px;transition:color .1s}
+tbody tr:hover .tr-arrow{color:var(--vf)}
+.pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.pill-g{background:var(--grbg);color:var(--grtx)}.pill-r{background:var(--rebg);color:var(--retx)}
+.pill-a{background:var(--ambg);color:var(--amtx)}.pill-n{background:var(--n100);color:var(--n700)}
+.pill-b{background:var(--vf50);color:var(--vf700)}
+
+/* ── TABLE FOOTER ── */
+.tf{display:flex;align-items:center;justify-content:space-between;padding:0;margin-top:8px;gap:8px}
+.tf-left{display:flex;align-items:center;gap:12px}
+.tf-info{font-size:12px;color:var(--n500)}
+.tf-info strong{color:var(--n900);font-weight:600}
+.tf-pg{display:flex;align-items:center;gap:6px}
+.tf-pgnum{font-size:12px;color:var(--n500)}
+.tf-pgnum strong{color:var(--n900);font-weight:600}
+.tf-btn{width:28px;height:28px;border:1px solid var(--n200);border-radius:999px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--n400);transition:background .1s,color .1s}
+.tf-btn:hover:not(:disabled){background:var(--n50);color:var(--n900)}
+.tf-btn:disabled{opacity:.4;cursor:default}
+.tf-psz{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--n500)}
+.tf-psz select{border:1px solid var(--n200);border-radius:6px;padding:2px 6px;font-size:12px;color:var(--n700);background:#fff}
+
+/* ── COPY ROW BUTTON ── */
+.pbl-copy-row-btn{display:inline-flex;align-items:center;padding:5px 11px;background:var(--vf50);border:1.5px solid var(--vf);border-radius:999px;font-size:11px;font-weight:600;color:var(--vf);cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
+.pbl-copy-row-btn:hover{background:var(--vf);color:#fff}
+.pbl-copy-row-btn.copied{background:var(--grbg);border-color:var(--gr);color:var(--gr)}
+
+/* ── OVERLAY ── */
+.overlay{position:absolute;inset:0;background:rgba(26,29,39,.32);z-index:100;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.overlay.open{opacity:1;pointer-events:all}
+
+/* ── PBL MODAL ── */
+.pbl-modal-body{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;overflow:hidden;min-height:0}
+
+/* ── PBL ACCORDION ── */
+.pbl-acc{background:#fff;border:1.5px solid var(--n200);border-radius:999px;overflow:hidden;transition:border-color .15s,outline-color .15s;outline:3px solid transparent;outline-offset:0}
+.pbl-acc.open{border-color:var(--vf);border-radius:16px;outline-color:rgba(0,78,239,.12)}
+.pbl-acc-hd{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;user-select:none;background:#fff;transition:background .12s}
+.pbl-acc-hd:hover{background:var(--n50)}
+.pbl-acc.open .pbl-acc-hd{background:#fff;border-bottom:1px solid var(--n100)}
+.pbl-acc-body{padding:16px 18px;background:#fff}
+.pbl-acc-num{width:22px;height:22px;border-radius:50%;background:var(--n200);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
+.pbl-acc.open .pbl-acc-num{background:var(--vf)}
+.pbl-acc-title{font-size:14px;font-weight:600;color:var(--n900);flex:1}
+
+/* ── PBL FORM ELEMENTS ── */
+.pbl-lbl{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--n500);margin-bottom:6px}
+.pbl-field-err input,.pbl-field-err textarea,.pbl-field-err .pbl-ms-wrap,.pbl-field-err .pbl-amount-wrap{border-color:var(--re) !important;box-shadow:0 0 0 3px rgba(220,43,110,.08) !important}
+.pbl-err-msg{display:none;font-size:11px;color:var(--re);font-weight:500;margin-top:4px;padding-left:16px}
+.pbl-field-err .pbl-err-msg{display:block}
+
+/* ── PBL MULTISELECT ── */
+.pbl-ms-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:4px 12px;cursor:text;background:#fff;transition:border-color .15s}
+.pbl-ms-wrap:focus-within{border-color:var(--vf)}
+.pbl-ms-tag{display:inline-flex;align-items:center;gap:4px;background:var(--vf50);border:1px solid var(--vf200);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--vf700)}
+.pbl-ms-tag-x{background:none;border:none;cursor:pointer;color:var(--vf);font-size:10px;display:flex;align-items:center;padding:0}
+.pbl-ms-dd{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--n200);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:20;margin-top:4px;overflow:hidden;display:none}
+.pbl-ms-dd.open{display:block}
+.pbl-ms-opt{padding:10px 14px;font-size:13px;color:var(--n700);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .1s}
+.pbl-ms-opt:hover{background:var(--n50)}
+.pbl-ms-opt.sel{color:var(--vf);font-weight:500}
+
+/* ── PBL PAYMENT METHOD ROWS ── */
+.pbl-pm-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--n150);border-radius:999px;cursor:pointer;transition:all .12s;margin-bottom:8px;background:#fff}
+.pbl-pm-row:hover{border-color:var(--vf);background:var(--vf50)}
+.pbl-pm-row.sel{border-color:var(--vf);background:var(--vf50)}
+.pbl-pm-radio{width:14px;height:14px;border-radius:50%;border:2px solid var(--n300);background:#fff;transition:all .12s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pbl-pm-row.sel .pbl-pm-radio{border-color:var(--vf);background:var(--vf)}
+.pbl-pm-radio-dot{width:5px;height:5px;border-radius:50%;background:#fff}
+
+/* ── PBL REVIEW ── */
+.pbl-rv-card{background:var(--n50);border:1px solid var(--n150);border-radius:12px;padding:14px 16px}
+.pbl-rv-card-title{font-size:11px;font-weight:700;color:var(--n500);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.pbl-rv-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--n100)}
+.pbl-rv-row:last-child{border-bottom:none;padding-bottom:0}
+.pbl-rv-key{font-size:12px;color:var(--n500)}
+.pbl-rv-val{font-size:12px;font-weight:600;color:var(--n900);text-align:right}
+
+/* ── PBL SUCCESS PANEL ── */
+.pbl-copy-row-btn.copied{background:var(--grbg);border-color:var(--gr);color:var(--gr)}
+
+/* ── RIGHT PANEL / CHECKOUT PREVIEW ── */
+.pbl-pm-row-preview{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1.5px solid var(--n150);border-radius:999px;margin-bottom:8px;background:#fff}
+</style>
+</head>
+<body style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+
+<!-- ── CHROME BAR ── -->
+<div class="chrome-bar">
+  <div class="traffic"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+  <div class="nav-btns">
+    <button class="nav-btn" disabled><i class="ti ti-chevron-left"></i></button>
+    <button class="nav-btn" disabled><i class="ti ti-chevron-right"></i></button>
+  </div>
+  <div class="omni-outer">
+    <div class="omni-bar">
+      <i class="ti ti-lock" style="color:var(--gr)"></i>
+      <span class="omni-url"><span class="host">portal.verifone.com</span><span class="path">/commerce/pay-by-link</span></span>
+    </div>
+  </div>
+  <div class="chrome-acts">
+    <button class="chrome-btn"><i class="ti ti-star"></i></button>
+    <button class="chrome-btn"><i class="ti ti-dots"></i></button>
+  </div>
+</div>
+
+<!-- ── TAB BAR ── -->
+<div class="tab-bar">
+  <div class="tab">
+    <div class="tab-fav"><svg fill="none" viewBox="0 0 10 10"><path d="M1.5 2h7L5 8 1.5 2z" fill="white"/></svg></div>
+    <span class="tab-title">Pay by Link — Verifone Central</span>
+    <span class="tab-x"><i class="ti ti-x"></i></span>
+  </div>
+</div>
+
+<!-- ── BROWSER VIEWPORT ── -->
+<div id="browser-viewport" style="position:relative;flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column">
+
+  <!-- ── TOP BAR ── -->
+  <div class="tbar">
+    <div style="width:100%;max-width:1600px;margin:0 auto;display:flex;align-items:center;padding:0 32px;position:relative">
+    <div class="tbar-left" style="position:static">
+      <div class="bc">
+        <span class="bc-seg bc-link">Portal</span>
+        <i class="ti ti-chevron-right bc-sep" style="font-size:11px"></i>
+        <span class="bc-seg bc-link">Commerce</span>
+        <i class="ti ti-chevron-right bc-sep" style="font-size:11px"></i>
+        <span class="bc-cur">Pay by Link</span>
+      </div>
+    </div>
+    <div class="tbar-right" style="position:static;margin-left:auto">
+      <button class="ic-btn"><i class="ti ti-help-circle"></i></button>
+      <button class="ic-btn"><i class="ti ti-bell"></i><span class="ndot"></span></button>
+      <button class="avi-btn">JD</button>
+    </div>
+    </div><!-- /tbar max-width wrapper -->
+  </div>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="main-wrap">
+    <div style="max-width:1600px;margin:0 auto;width:100%;padding:0 32px">
+
+    <!-- Page Header -->
+    <div class="sh">
+      <div class="sh-ic" style="background:var(--vf50)"><i class="ti ti-link" style="color:var(--vf)"></i></div>
+      <div>
+        <div class="sh-title">Pay by Link</div>
+        <div class="sh-desc">Create and manage payment links for your organisation</div>
+      </div>
+      <div class="sh-acts">
+        <button class="tbtn tbtn-g">Export</button>
+        <button class="tbtn tbtn-p" onclick="openPblModal()"><i class="ti ti-plus" style="font-size:12px"></i> Create Pay by Link</button>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="krow">
+      <div class="kc"><div class="kc-bar" style="background:var(--vf)"></div><div class="kc-inner"><div class="kc-lbl">Total links</div><div class="kc-val">1,284</div><div><span class="kc-dl up">+48</span><span class="kc-dl-txt">this month</span></div></div></div>
+      <div class="kc"><div class="kc-bar" style="background:var(--gr)"></div><div class="kc-inner"><div class="kc-lbl">Active</div><div class="kc-val">347</div><div><span class="kc-dl nt">Awaiting payment</span></div></div></div>
+      <div class="kc"><div class="kc-bar" style="background:var(--am)"></div><div class="kc-inner"><div class="kc-lbl">Paid</div><div class="kc-val">891</div><div><span class="kc-dl up">$214,320</span><span class="kc-dl-txt">total collected</span></div></div></div>
+      <div class="kc"><div class="kc-bar" style="background:var(--re)"></div><div class="kc-inner"><div class="kc-lbl">Expired</div><div class="kc-val">46</div><div><span class="kc-dl dn">3 expired today</span></div></div></div>
+    </div>
+
+    <!-- Table Toolbar -->
+    <div class="tt">
+      <div class="tt-l">
+        <button class="tt-filters"><i class="ti ti-filter" style="font-size:13px"></i> Filters</button>
+        <span style="font-size:12px;color:var(--n500)">Links: <strong>1,284</strong></span>
+      </div>
+      <div class="tt-r"><span class="tt-tz"><i class="ti ti-world"></i> Timezone: UTC+10:00</span></div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="dtable-outer">
+      <div class="dtable-wrap">
+        <div class="cp-vtab"><span class="cp-vtab-lbl">Columns</span></div>
+        <div class="dtable-scroll">
+          <table class="dtable" style="table-layout:fixed">
+            <thead><tr>
+              <th style="width:160px"><div>Link ID</div></th>
+              <th><div>Description</div></th>
+              <th style="width:120px"><div>Amount</div></th>
+              <th style="width:130px"><div>Customer</div></th>
+              <th style="width:120px"><div>Created</div></th>
+              <th style="width:120px"><div>Expires</div></th>
+              <th style="width:110px"><div>Status</div></th>
+              <th style="width:140px"><div>Payment Link</div></th>
+              <th style="width:36px"></th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="m">PBL-001-2024</td><td class="s">Invoice #1042 — Office Supplies</td><td>$1,240.00</td><td>Retail Co. #1421</td><td style="color:var(--n400)">May 1, 2025</td><td style="color:var(--n400)">May 31, 2025</td><td><span class="pill pill-g">Paid</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc001-2024-a30b')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-002-2024</td><td class="s">Subscription Renewal — Annual Plan</td><td>$299.00</td><td>Coffee Chain #88</td><td style="color:var(--n400)">May 3, 2025</td><td style="color:var(--n400)">Jun 3, 2025</td><td><span class="pill pill-b">Active</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc002-2024-b41c')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-003-2024</td><td class="s">Equipment Rental Deposit</td><td>$500.00</td><td>Gas Station #34</td><td style="color:var(--n400)">May 5, 2025</td><td style="color:var(--n400)">May 20, 2025</td><td><span class="pill pill-b">Active</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc003-2024-c52d')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-004-2024</td><td class="s">Event Ticket — Annual Conference</td><td>$150.00</td><td>TechStore PRO</td><td style="color:var(--n400)">Apr 28, 2025</td><td style="color:var(--n400)">May 10, 2025</td><td><span class="pill pill-r">Expired</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc004-2024-d63e')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-005-2024</td><td class="s">Consulting Services — Q2</td><td>$3,500.00</td><td>Harbor Dental</td><td style="color:var(--n400)">May 6, 2025</td><td style="color:var(--n400)">Jun 6, 2025</td><td><span class="pill pill-b">Active</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc005-2024-e74f')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-006-2024</td><td class="s">Product Order #8841</td><td>$87.50</td><td>SportZone</td><td style="color:var(--n400)">May 7, 2025</td><td style="color:var(--n400)">May 21, 2025</td><td><span class="pill pill-g">Paid</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc006-2024-f85a')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-007-2024</td><td class="s">Membership Fee — Premium Tier</td><td>$49.99</td><td>Brew &amp; Grind</td><td style="color:var(--n400)">May 8, 2025</td><td style="color:var(--n400)">Jun 8, 2025</td><td><span class="pill pill-b">Active</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc007-2024-a96b')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-008-2024</td><td class="s">Catering Deposit — June Event</td><td>$750.00</td><td>Alpine Market</td><td style="color:var(--n400)">May 2, 2025</td><td style="color:var(--n400)">May 16, 2025</td><td><span class="pill pill-r">Expired</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc008-2024-b07c')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-009-2024</td><td class="s">Software License Renewal</td><td>$1,099.00</td><td>QuickStop #12</td><td style="color:var(--n400)">May 9, 2025</td><td style="color:var(--n400)">Jun 9, 2025</td><td><span class="pill pill-n">Cancelled</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc009-2024-c18d')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+              <tr><td class="m">PBL-010-2024</td><td class="s">Training Workshop Registration</td><td>$225.00</td><td>Sunset Auto Parts</td><td style="color:var(--n400)">May 8, 2025</td><td style="color:var(--n400)">May 30, 2025</td><td><span class="pill pill-b">Active</span></td><td onclick="event.stopPropagation()"><button class="pbl-copy-row-btn" onclick="pblCopyRowLink(this,'https://checkout.vficloud.net/v2/checkout/bc010-2024-d29e')">Copy link</button></td><td><i class="ti ti-chevron-right tr-arrow"></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tf">
+        <div class="tf-left">
+          <div class="tf-psz"><span>Page size:</span><select><option>10</option><option>25</option><option>50</option></select></div>
+          <div class="tf-info">1–10 of <strong>1,284</strong></div>
+        </div>
+        <div class="tf-pg">
+          <button class="tf-btn" disabled><i class="ti ti-chevrons-left"></i></button>
+          <button class="tf-btn" disabled><i class="ti ti-chevron-left"></i></button>
+          <span class="tf-pgnum">Page <strong>1</strong> of <strong>129</strong></span>
+          <button class="tf-btn"><i class="ti ti-chevron-right"></i></button>
+          <button class="tf-btn"><i class="ti ti-chevrons-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /max-width wrapper -->
+
+  </div><!-- /main-wrap -->
+
+  <!-- ── OVERLAY ── -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ══════════════════════════════════════════
+       PAY BY LINK MODAL
+  ══════════════════════════════════════════ -->
+  <div id="pbl-modal" style="display:none;position:absolute;inset:0;z-index:200;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:28px">
+    <div style="width:100%;max-width:1400px;height:100%;display:flex;flex-direction:column;background:#F7F8FA;overflow:hidden;border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.4);position:relative">
+
+      <!-- ── MODAL HEADER ── -->
+      <div style="height:56px;background:#fff;border-bottom:1px solid var(--n150);display:flex;align-items:center;padding:0 24px;gap:12px;flex-shrink:0">
+        <div style="width:32px;height:32px;border-radius:8px;background:var(--vf50);display:flex;align-items:center;justify-content:center"><i class="ti ti-link" style="color:var(--vf);font-size:16px"></i></div>
+        <div style="font-size:15px;font-weight:700;color:var(--n900)">Create Pay by Link</div>
+        <div style="font-size:12px;color:var(--n400)">Generate a secure payment link to send to your customer</div>
+        <button onclick="closePblModal()" style="margin-left:auto;width:32px;height:32px;border:none;background:none;cursor:pointer;border-radius:7px;color:var(--n400);font-size:18px;display:flex;align-items:center;justify-content:center" onmouseover="this.style.background='var(--n100)'" onmouseout="this.style.background='none'"><i class="ti ti-x"></i></button>
+      </div>
+
+      <!-- ── 50/50 BODY ── -->
+      <div style="flex:1;display:flex;min-height:0;overflow:hidden">
+
+        <!-- LEFT: Accordion form -->
+        <div id="pbl-left-panel" style="flex:1;overflow-y:scroll;overflow-x:hidden;padding:20px 24px;background:var(--n50);border-right:1px solid var(--n150)">
+          <div id="pbl-acc-stack" style="display:flex;flex-direction:column;gap:10px">
+
+            <!-- ① Payment Details -->
+            <div class="pbl-acc open" id="pacc-1">
+              <div class="pbl-acc-hd" onclick="pblToggleAcc(1)">
+                <div class="pbl-acc-num" id="pacc-num-1">1</div>
+                <div class="pbl-acc-title">Payment Details</div>
+                <i class="ti ti-chevron-up" id="pacc-chev-1" style="color:var(--n400);font-size:14px"></i>
+              </div>
+              <div class="pbl-acc-body" id="pacc-body-1">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                  <div>
+                    <label class="pbl-lbl">Amount <span style="color:var(--re)">*</span></label>
+                    <div id="pbl-err-amount">
+                      <div class="pbl-amount-wrap" style="display:flex;align-items:center;border:1.5px solid var(--n200);border-radius:999px;overflow:hidden;height:40px;background:#fff">
+                        <div style="padding:0 12px;font-size:13px;font-weight:600;color:var(--n700);border-right:1px solid var(--n200);height:100%;display:flex;align-items:center;background:var(--n50);flex-shrink:0">AUD</div>
+                        <input id="pbl-amount" type="number" min="0" step="0.01" placeholder="0.00" oninput="pblUpdateReview();pblValidate();pblClearFieldErr(this)" style="flex:1;height:100%;border:none;outline:none;padding:0 12px;font-size:13px;color:var(--n900);background:transparent">
+                      </div>
+                      <span class="pbl-err-msg">Amount must be greater than 0</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="pbl-lbl">Currency <span style="color:var(--re)">*</span></label>
+                    <select id="pbl-currency" onchange="pblUpdateReview();pblValidate()" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;appearance:none;cursor:pointer">
+                      <option value="AUD">AUD — Australian Dollar</option>
+                      <option value="USD">USD — US Dollar</option>
+                      <option value="EUR">EUR — Euro</option>
+                      <option value="GBP">GBP — British Pound</option>
+                      <option value="SGD">SGD — Singapore Dollar</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="pbl-err-desc" style="margin-bottom:14px">
+                  <label class="pbl-lbl">Description <span style="color:var(--re)">*</span></label>
+                  <input id="pbl-desc" type="text" placeholder="e.g. Invoice #1042 — Office Supplies" oninput="pblUpdateReview();pblValidate();pblClearFieldErr(this)" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                  <span class="pbl-err-msg">Description is required</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+                  <div>
+                    <label class="pbl-lbl">Reference <span style="font-size:10px;color:var(--n400);font-weight:400;text-transform:none;letter-spacing:0">Optional</span></label>
+                    <input type="text" id="pbl-ref" placeholder="INV-001" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                  </div>
+                  <div>
+                    <label class="pbl-lbl">Tax <span style="font-size:10px;color:var(--n400);font-weight:400;text-transform:none;letter-spacing:0">Optional</span></label>
+                    <input type="number" id="pbl-tax" placeholder="0.00" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                  </div>
+                </div>
+                <div id="pbl-err-pm" style="margin-bottom:16px">
+                  <label class="pbl-lbl">Accepted Payment Methods <span style="color:var(--re)">*</span></label>
+                  <div style="position:relative">
+                    <div class="pbl-ms-wrap" id="pbl-ms-wrap" onclick="pblMsToggle()">
+                      <div id="pbl-ms-tags" style="display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center"></div>
+                      <i class="ti ti-chevron-down" style="font-size:13px;color:var(--n400);flex-shrink:0"></i>
+                    </div>
+                    <div class="pbl-ms-dd" id="pbl-ms-dd">
+                      <div class="pbl-ms-opt" onclick="pblMsSelect('Card')">Card <i class="ti ti-check" style="display:none;color:var(--vf)"></i></div>
+                      <div class="pbl-ms-opt" onclick="pblMsSelect('Apple Pay')">Apple Pay <i class="ti ti-check" style="display:none;color:var(--vf)"></i></div>
+                      <div class="pbl-ms-opt" onclick="pblMsSelect('Google Pay')">Google Pay <i class="ti ti-check" style="display:none;color:var(--vf)"></i></div>
+                      <div class="pbl-ms-opt" onclick="pblMsSelect('PayPal')">PayPal <i class="ti ti-check" style="display:none;color:var(--vf)"></i></div>
+                    </div>
+                  </div>
+                  <span class="pbl-err-msg">Select at least one payment method</span>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--n50);border:1px solid var(--n150);border-radius:12px;margin-bottom:16px">
+                  <input type="checkbox" id="pbl-tip" style="margin-top:2px;width:16px;height:16px;cursor:pointer;flex-shrink:0">
+                  <div style="width:24px;height:24px;border-radius:6px;background:var(--grbg);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-coin" style="color:var(--gr);font-size:13px"></i></div>
+                  <div><div style="font-size:13px;font-weight:500;color:var(--n900)">Allow tip</div><div style="font-size:11px;color:var(--n400)">Customer can add a gratuity at checkout</div></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end">
+                  <button class="tbtn tbtn-p" onclick="pblNext(1)" style="border-radius:999px">Next <i class="ti ti-arrow-right" style="font-size:12px"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ② Customer Information -->
+            <div class="pbl-acc" id="pacc-2">
+              <div class="pbl-acc-hd" onclick="pblToggleAcc(2)">
+                <div class="pbl-acc-num" id="pacc-num-2">2</div>
+                <div class="pbl-acc-title">Customer Information</div>
+                <i class="ti ti-chevron-down" id="pacc-chev-2" style="color:var(--n400);font-size:14px"></i>
+              </div>
+              <div class="pbl-acc-body" id="pacc-body-2" style="display:none">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                  <div id="pbl-err-fname">
+                    <label class="pbl-lbl">First Name <span style="color:var(--re)">*</span></label>
+                    <input id="pbl-fname" type="text" placeholder="Jane" oninput="pblUpdateReview();pblValidate();pblClearFieldErr(this)" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                    <span class="pbl-err-msg">First name is required</span>
+                  </div>
+                  <div id="pbl-err-lname">
+                    <label class="pbl-lbl">Last Name <span style="color:var(--re)">*</span></label>
+                    <input id="pbl-lname" type="text" placeholder="Smith" oninput="pblUpdateReview();pblValidate();pblClearFieldErr(this)" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                    <span class="pbl-err-msg">Last name is required</span>
+                  </div>
+                </div>
+                <div id="pbl-err-email" style="margin-bottom:14px">
+                  <label class="pbl-lbl">Email <span style="color:var(--re)">*</span></label>
+                  <input id="pbl-email" type="email" placeholder="jane.smith@company.com" oninput="pblUpdateReview();pblValidate();pblClearFieldErr(this)" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                  <span class="pbl-err-msg">Email is required</span>
+                </div>
+                <div style="margin-bottom:16px">
+                  <label class="pbl-lbl">Phone <span style="font-size:10px;color:var(--n400);font-weight:400;text-transform:none;letter-spacing:0">Optional</span></label>
+                  <input type="tel" placeholder="+1 (555) 000-0000" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                </div>
+                <div style="margin-bottom:16px">
+                  <label class="pbl-lbl">Delivery Method</label>
+                  <div style="display:flex;gap:10px">
+                    <div class="pbl-pm-row sel" style="flex:1" onclick="pblSelectDelivery(this)"><div class="pbl-pm-radio"><div class="pbl-pm-radio-dot"></div></div><i class="ti ti-mail" style="font-size:14px;color:var(--vf)"></i><span style="font-size:13px;font-weight:500">Email</span></div>
+                    <div class="pbl-pm-row" style="flex:1" onclick="pblSelectDelivery(this)"><div class="pbl-pm-radio"></div><i class="ti ti-message" style="font-size:14px;color:var(--n400)"></i><span style="font-size:13px">SMS</span></div>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                  <button class="tbtn tbtn-g" onclick="pblOpenAcc(1)"><i class="ti ti-arrow-left" style="font-size:12px"></i> Back</button>
+                  <button class="tbtn tbtn-p" onclick="pblNext(2)" style="border-radius:999px">Next <i class="ti ti-arrow-right" style="font-size:12px"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ③ Link Settings -->
+            <div class="pbl-acc" id="pacc-3">
+              <div class="pbl-acc-hd" onclick="pblToggleAcc(3)">
+                <div class="pbl-acc-num" id="pacc-num-3">3</div>
+                <div class="pbl-acc-title">Link Settings</div>
+                <i class="ti ti-chevron-down" id="pacc-chev-3" style="color:var(--n400);font-size:14px"></i>
+              </div>
+              <div class="pbl-acc-body" id="pacc-body-3" style="display:none">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                  <div id="pbl-err-expiry">
+                    <label class="pbl-lbl">Expiry Date <span style="color:var(--re)">*</span></label>
+                    <input id="pbl-expiry" type="date" oninput="pblUpdateReview();pblValidate();pblClearFieldErr(this)" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box">
+                    <span class="pbl-err-msg">Expiry date is required</span>
+                  </div>
+                  <div>
+                    <label class="pbl-lbl">Uses</label>
+                    <select id="pbl-uses" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;appearance:none;cursor:pointer">
+                      <option value="single">Single use</option>
+                      <option value="multiple">Multiple use</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom:16px">
+                  <label class="pbl-lbl">Checkout Theme</label>
+                  <select id="pbl-theme" style="width:100%;height:40px;border:1.5px solid var(--n200);border-radius:999px;padding:0 16px;font-size:13px;color:var(--n900);background:#fff;outline:none;appearance:none;cursor:pointer">
+                    <option>Verifone Default</option>
+                    <option>Light Minimal</option>
+                    <option>Dark Mode</option>
+                  </select>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                  <button class="tbtn tbtn-g" onclick="pblOpenAcc(2)"><i class="ti ti-arrow-left" style="font-size:12px"></i> Back</button>
+                  <button class="tbtn tbtn-p" onclick="pblNext(3)" style="border-radius:999px">Next <i class="ti ti-arrow-right" style="font-size:12px"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ④ Review & Send -->
+            <div class="pbl-acc" id="pacc-4">
+              <div class="pbl-acc-hd" onclick="pblToggleAcc(4)">
+                <div class="pbl-acc-num" id="pacc-num-4">4</div>
+                <div class="pbl-acc-title">Review &amp; Send</div>
+                <i class="ti ti-chevron-down" id="pacc-chev-4" style="color:var(--n400);font-size:14px"></i>
+              </div>
+              <div class="pbl-acc-body" id="pacc-body-4" style="display:none">
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+                  <div class="pbl-rv-card">
+                    <div class="pbl-rv-card-title"><i class="ti ti-credit-card" style="color:var(--vf)"></i> Payment</div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Amount</span><span class="pbl-rv-val" id="rv-amount">—</span></div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Description</span><span class="pbl-rv-val" id="rv-desc">—</span></div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Methods</span><span class="pbl-rv-val" id="rv-methods">—</span></div>
+                  </div>
+                  <div class="pbl-rv-card">
+                    <div class="pbl-rv-card-title"><i class="ti ti-user" style="color:var(--pu)"></i> Customer</div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Name</span><span class="pbl-rv-val" id="rv-name">—</span></div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Email</span><span class="pbl-rv-val" id="rv-email">—</span></div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Delivery</span><span class="pbl-rv-val" id="rv-delivery">Email</span></div>
+                  </div>
+                  <div class="pbl-rv-card">
+                    <div class="pbl-rv-card-title"><i class="ti ti-settings" style="color:var(--am)"></i> Settings</div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Expires</span><span class="pbl-rv-val" id="rv-expiry">—</span></div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Uses</span><span class="pbl-rv-val" id="rv-uses">Single use</span></div>
+                    <div class="pbl-rv-row"><span class="pbl-rv-key">Theme</span><span class="pbl-rv-val" id="rv-theme">Verifone Default</span></div>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:flex-start">
+                  <button class="tbtn tbtn-g" onclick="pblOpenAcc(3)"><i class="ti ti-arrow-left" style="font-size:12px"></i> Back</button>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /pbl-acc-stack -->
+
+          <!-- SUCCESS PANEL -->
+          <div id="pbl-success-panel" style="display:none;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;gap:12px;padding-bottom:4px">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--gr);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-circle-check" style="color:#fff;font-size:20px"></i></div>
+              <div>
+                <div style="font-size:16px;font-weight:700;color:var(--n900)">Payment link successfully created</div>
+                <div style="font-size:12px;color:var(--n500);margin-top:1px">Your link has been created and sent to the recipient</div>
+              </div>
+            </div>
+            <!-- Row 1: Link -->
+            <div style="background:#fff;border:1.5px solid var(--n200);border-radius:14px;padding:16px 18px">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--n500);margin-bottom:10px">Payment link</div>
+              <div style="display:flex;align-items:center;gap:8px;background:var(--n50);border:1.5px solid var(--n200);border-radius:999px;padding:8px 8px 8px 14px">
+                <i class="ti ti-link" style="font-size:13px;color:var(--n400);flex-shrink:0"></i>
+                <span id="pbl-conf-url" style="flex:1;font-size:11px;color:var(--n600);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+                <button id="pbl-conf-copy-btn" onclick="pblCopyLink()" style="display:flex;align-items:center;gap:5px;padding:6px 14px;background:var(--vf);color:#fff;border:none;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;font-family:inherit;transition:background .12s"><i class="ti ti-copy" style="font-size:11px"></i> Copy link</button>
+              </div>
+              <div id="pbl-conf-expiry" style="font-size:11px;color:var(--n500);margin-top:8px;padding-left:2px"></div>
+            </div>
+            <!-- Row 2: Sent to -->
+            <div style="background:#fff;border:2px solid var(--vf);border-radius:14px;padding:18px 20px">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--n500);margin-bottom:12px">This link was sent to</div>
+              <div style="display:flex;align-items:center;gap:12px;background:var(--vf50);border-radius:10px;padding:12px 16px">
+                <div style="width:38px;height:38px;border-radius:9px;background:var(--vf);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-mail" style="color:#fff;font-size:17px"></i></div>
+                <div>
+                  <div id="pbl-conf-email" style="font-size:14px;font-weight:700;color:var(--vf)"></div>
+                  <div style="font-size:11px;color:var(--n500);margin-top:2px">Payment link delivered via email</div>
+                </div>
+              </div>
+              <button onclick="pblResendLink(this)" style="margin-top:12px;display:flex;align-items:center;gap:6px;padding:8px 16px;border:1.5px solid var(--n200);border-radius:999px;background:#fff;font-size:12px;font-weight:500;color:var(--n700);cursor:pointer;transition:all .12s;font-family:inherit"><i class="ti ti-send" style="font-size:12px"></i> Send payment link again</button>
+            </div>
+            <!-- Row 3: QR + Details -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+              <div style="background:#fff;border:1.5px solid var(--n200);border-radius:14px;padding:18px 20px">
+                <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--n500);margin-bottom:12px">Mobile preview</div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+                  <div style="background:var(--n50);border:1px solid var(--n150);border-radius:12px;padding:12px"><div id="pbl-qr-code"></div></div>
+                  <div style="font-size:11px;color:var(--n600);line-height:1.7;text-align:center">Scan with your phone camera to preview the checkout experience</div>
+                  <button onclick="pblOpenMobilePreview()" style="display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--vf50);border:1.5px solid var(--vf);border-radius:999px;font-size:12px;font-weight:600;color:var(--vf);cursor:pointer;font-family:inherit;width:100%;justify-content:center"><i class="ti ti-device-mobile" style="font-size:13px"></i> Preview on mobile</button>
+                </div>
+              </div>
+              <div style="background:#fff;border:1px solid var(--n150);border-radius:14px;overflow:hidden">
+                <div style="padding:14px 18px;border-bottom:1px solid var(--n100);font-size:13px;font-weight:700;color:var(--n900)">Link details</div>
+                <div style="padding:0 18px">
+                  <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--n100)"><span style="font-size:12px;color:var(--n500);flex:1">Organisation</span><span style="font-size:12px;font-weight:600;color:var(--n900)">Verifone Central</span></div>
+                  <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--n100)"><span style="font-size:12px;color:var(--n500);flex:1">Amount</span><span id="pbl-conf-amount" style="font-size:12px;font-weight:600;color:var(--n900)"></span></div>
+                  <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--n100)"><span style="font-size:12px;color:var(--n500);flex:1">Description</span><span id="pbl-conf-desc" style="font-size:12px;font-weight:600;color:var(--n900);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+                  <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--n100)"><span style="font-size:12px;color:var(--n500);flex:1">Reference</span><span id="pbl-conf-ref" style="font-size:12px;font-weight:600;color:var(--n900)"></span></div>
+                  <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--n100)"><span style="font-size:12px;color:var(--n500);flex:1">Customer</span><span id="pbl-conf-customer" style="font-size:12px;font-weight:600;color:var(--n900)"></span></div>
+                  <div style="display:flex;align-items:center;padding:10px 0"><span style="font-size:12px;color:var(--n500);flex:1">Methods</span><span id="pbl-conf-pm" style="font-size:12px;font-weight:600;color:var(--n900)"></span></div>
+                </div>
+              </div>
+            </div>
+          </div><!-- /success-panel -->
+
+        </div><!-- /left panel -->
+
+        <!-- RIGHT: Live checkout preview -->
+        <div style="flex:1;overflow-y:auto;background:#e8eaed;display:flex;align-items:flex-start;justify-content:center;padding:20px 16px">
+          <div style="width:100%;max-width:500px;background:#fff;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.06);overflow:hidden">
+            <div style="padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0">
+              <div style="font-size:18px;font-weight:800;color:var(--n900);letter-spacing:-.03em"><span style="color:var(--vf)">V</span>erifone&reg;</div>
+              <div style="font-size:18px;font-weight:700;color:var(--n900)" id="pv-amount">AUD 0.00</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 16px 10px;border-bottom:1px solid #f0f0f0">
+              <span style="font-size:12px;color:var(--n400)">Description</span>
+              <span style="font-size:12px;color:var(--n700);font-weight:500;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="pv-desc">—</span>
+            </div>
+            <div style="padding:14px 14px 0;background:#fafafa">
+              <div style="font-size:13px;font-weight:700;color:var(--n900);margin-bottom:10px">Payment Details</div>
+              <div class="pbl-pm-row-preview" style="border:1.5px solid var(--vf);border-radius:999px;background:#fff;margin-bottom:8px">
+                <div style="width:14px;height:14px;border-radius:50%;background:var(--vf);display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:5px;height:5px;border-radius:50%;background:#fff"></div></div>
+                <span style="font-size:13px;font-weight:600;color:var(--n900);flex:1">Payment Card</span>
+                <div style="display:flex;gap:4px">
+                  <div style="width:26px;height:16px;border-radius:3px;background:#1A1F71;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:6px;font-weight:800">VISA</span></div>
+                  <div style="width:26px;height:16px;border-radius:3px;border:1px solid var(--n150);background:#fff;display:flex;align-items:center;justify-content:center"><span style="font-size:5px;font-weight:800;color:#EB001B">MC</span></div>
+                  <div style="width:26px;height:16px;border-radius:3px;background:#003087;display:flex;align-items:center;justify-content:center"><span style="color:#009cde;font-size:5px;font-weight:800">AMEX</span></div>
+                </div>
+              </div>
+              <div style="background:#f0f1f4;border-radius:16px;padding:10px;margin-bottom:8px">
+                <div style="font-size:9px;font-weight:600;color:var(--n500);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em">Card Number</div>
+                <input type="text" placeholder="1234 5678 9012 3456" style="width:100%;border:1px solid var(--n200);border-radius:999px;padding:6px 8px;font-size:11px;color:var(--n900);background:#fff;outline:none;box-sizing:border-box;margin-bottom:8px">
+                <div style="display:flex;gap:6px">
+                  <div style="flex:1"><div style="font-size:9px;font-weight:600;color:var(--n500);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em">Exp MM/YY</div><input type="text" placeholder="MM/YY" style="width:100%;border:1px solid var(--n200);border-radius:999px;padding:6px 8px;font-size:11px;outline:none;box-sizing:border-box"></div>
+                  <div style="flex:1"><div style="font-size:9px;font-weight:600;color:var(--n500);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em">CVV</div><input type="text" placeholder="CVV" style="width:100%;border:1px solid var(--n200);border-radius:999px;padding:6px 8px;font-size:11px;outline:none;box-sizing:border-box"></div>
+                </div>
+              </div>
+              <div style="border:1px solid var(--n150);border-radius:999px;background:#fff;overflow:hidden;margin-bottom:5px">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--n50);font-size:11px;font-weight:600;color:var(--n700);cursor:pointer" onclick="var b=this.nextElementSibling;b.style.display=b.style.display==='none'?'grid':'none';this.parentElement.style.borderRadius=b.style.display==='none'?'999px':'16px'">
+                  <i class="ti ti-user" style="font-size:12px;color:var(--n500)"></i> Customer Details <i class="ti ti-chevron-down" style="font-size:11px;color:var(--n400);margin-left:auto"></i>
+                </div>
+                <div style="display:none;padding:10px 12px;grid-template-columns:1fr 1fr;gap:6px">
+                  <div><div style="font-size:9px;font-weight:600;color:var(--n500);margin-bottom:2px;text-transform:uppercase">First Name</div><input type="text" placeholder="First name" style="width:100%;border:1px solid var(--n200);border-radius:999px;padding:5px 8px;font-size:11px;outline:none;box-sizing:border-box"></div>
+                  <div><div style="font-size:9px;font-weight:600;color:var(--n500);margin-bottom:2px;text-transform:uppercase">Last Name</div><input type="text" placeholder="Last name" style="width:100%;border:1px solid var(--n200);border-radius:999px;padding:5px 8px;font-size:11px;outline:none;box-sizing:border-box"></div>
+                  <div style="grid-column:1/-1"><div style="font-size:9px;font-weight:600;color:var(--n500);margin-bottom:2px;text-transform:uppercase">Address</div><input type="text" placeholder="Street address" style="width:100%;border:1px solid var(--n200);border-radius:999px;padding:5px 8px;font-size:11px;outline:none;box-sizing:border-box"></div>
+                </div>
+              </div>
+              <button id="pv-pay-btn" style="display:block;width:100%;background:var(--vf);color:#fff;border:none;border-radius:999px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;margin:12px 0 8px">Pay AUD 0.00</button>
+              <div style="text-align:center;font-size:10px;color:var(--n400);display:flex;align-items:center;justify-content:center;gap:4px;padding-bottom:14px"><i class="ti ti-lock" style="font-size:10px"></i> Secure payments by <strong style="color:var(--n700)">Verifone</strong></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /50-50 body -->
+
+      <!-- ── FOOTER ── -->
+      <div style="height:56px;background:#fff;border-top:1px solid var(--n150);display:flex;align-items:center;padding:0 24px;gap:10px;flex-shrink:0">
+        <button id="pbl-footer-cancel-btn" onclick="closePblModal()" style="background:none;border:none;cursor:pointer;font-size:14px;font-weight:500;color:var(--n700);padding:0 8px;font-family:inherit">Cancel</button>
+        <button id="pbl-footer-return-btn" onclick="closePblModal()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;font-weight:500;color:var(--n700);padding:0 8px;font-family:inherit;align-items:center;gap:6px"><i class="ti ti-arrow-left" style="font-size:13px"></i> Return to Payment Links</button>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--n400)"><i class="ti ti-lock" style="font-size:13px;color:var(--gr)"></i> All links are SSL encrypted &amp; PCI DSS compliant</div>
+        <button id="pbl-footer-draft-btn" class="tbtn tbtn-g" onclick="closePblModal()">Save as Draft</button>
+        <button class="tbtn tbtn-p" id="pbl-footer-submit-btn" onclick="pblSubmit()" disabled style="opacity:.4;cursor:not-allowed"><i class="ti ti-send" style="font-size:12px"></i> Create &amp; Send Link</button>
+        <button class="tbtn tbtn-p" id="pbl-footer-another-btn" onclick="pblCreateAnother()" style="display:none"><i class="ti ti-plus" style="font-size:11px"></i> Create another link</button>
+      </div>
+
+    </div><!-- /modal inner -->
+  </div><!-- /pbl-modal -->
+
+  <!-- ── MOBILE PREVIEW MODAL ── -->
+  <div id="pbl-mobile-preview" style="display:none;position:absolute;inset:0;z-index:400;background:rgba(0,0,0,.7);align-items:center;justify-content:center">
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:0">
+      <div style="width:320px;background:#1a1a2e;border-radius:44px;padding:14px;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)">
+        <div style="display:flex;justify-content:center;margin-bottom:10px"><div style="width:90px;height:26px;background:#111;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px"><div style="width:8px;height:8px;border-radius:50%;background:#222"></div><div style="width:10px;height:10px;border-radius:50%;background:#2a2a2a"></div></div></div>
+        <div style="background:#fff;border-radius:30px;overflow:hidden;max-height:560px;overflow-y:auto">
+          <div style="padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0">
+            <div style="font-size:16px;font-weight:800;color:var(--n900);letter-spacing:-.03em"><span style="color:var(--vf)">V</span>erifone&reg;</div>
+            <div style="font-size:16px;font-weight:700;color:var(--n900)" id="mp-amount">AUD 0.00</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 16px 10px;border-bottom:1px solid #f0f0f0"><span style="font-size:11px;color:var(--n400)">Description</span><span style="font-size:11px;color:var(--n700);font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="mp-desc">—</span></div>
+          <div style="padding:12px 14px 0;background:#fafafa">
+            <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:8px">Payment Details</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--vf);border-radius:999px;background:#fff;margin-bottom:5px"><div style="width:14px;height:14px;border-radius:50%;background:var(--vf);display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="width:5px;height:5px;border-radius:50%;background:#fff"></div></div><span style="font-size:12px;font-weight:600;color:var(--n900);flex:1">Payment Card</span><div style="display:flex;gap:3px"><div style="width:22px;height:14px;border-radius:2px;background:#1A1F71;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:5px;font-weight:800">VISA</span></div><div style="width:22px;height:14px;border-radius:2px;border:1px solid var(--n150);background:#fff;display:flex;align-items:center;justify-content:center"><span style="font-size:4px;font-weight:800;color:#EB001B">MC</span></div></div></div>
+            <div style="background:#f0f1f4;border-radius:14px;padding:10px;margin-bottom:5px"><div style="font-size:8px;font-weight:600;color:var(--n500);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Card Number</div><div style="background:#fff;border:1px solid var(--n200);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--n400);margin-bottom:7px">1234 5678 9012 3456</div><div style="display:flex;gap:6px"><div style="flex:1"><div style="font-size:8px;font-weight:600;color:var(--n500);margin-bottom:4px;text-transform:uppercase">Exp MM/YY</div><div style="background:#fff;border:1px solid var(--n200);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--n400)">MM/YY</div></div><div style="flex:1"><div style="font-size:8px;font-weight:600;color:var(--n500);margin-bottom:4px;text-transform:uppercase">CVV</div><div style="background:#fff;border:1px solid var(--n200);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--n400)">CVV</div></div></div></div>
+            <button id="mp-pay-btn" style="display:block;width:100%;background:var(--vf);color:#fff;border:none;border-radius:999px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;margin:10px 0 6px">Pay AUD 0.00</button>
+            <div style="text-align:center;font-size:9px;color:var(--n400);display:flex;align-items:center;justify-content:center;gap:4px;padding-bottom:12px"><i class="ti ti-lock" style="font-size:9px"></i> Secure payments by <strong style="color:var(--n700)">Verifone</strong></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:12px"><div style="width:100px;height:4px;background:rgba(255,255,255,.3);border-radius:999px"></div></div>
+      </div>
+      <button onclick="document.getElementById('pbl-mobile-preview').style.display='none'" style="margin-top:20px;display:flex;align-items:center;gap:8px;padding:10px 20px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">
+        <i class="ti ti-x" style="font-size:13px"></i> Close preview
+      </button>
+    </div>
+  </div>
+
+</div><!-- /browser-viewport -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ══════════════════════════════════
+   PAY BY LINK — FULL JS
+══════════════════════════════════ */
+
+// ── MODAL ──
+function openPblModal() {
+  document.getElementById('pbl-modal').style.display = 'flex';
+  pblOpenAcc(1);
+  pblMsRenderTags();
+}
+function closePblModal() {
+  document.getElementById('pbl-modal').style.display = 'none';
+  var stack = document.getElementById('pbl-acc-stack');
+  var panel = document.getElementById('pbl-success-panel');
+  if(stack) stack.style.display = 'flex';
+  if(panel) panel.style.display = 'none';
+  var ids = {'pbl-footer-cancel-btn':'','pbl-footer-draft-btn':'','pbl-footer-submit-btn':'','pbl-footer-return-btn':'none','pbl-footer-another-btn':'none'};
+  Object.keys(ids).forEach(function(id){ var b=document.getElementById(id); if(b) b.style.display=ids[id]; });
+  var sb=document.getElementById('pbl-footer-submit-btn'); if(sb){sb.disabled=true;sb.style.opacity='.4';sb.style.cursor='not-allowed';}
+}
+
+// ── ACCORDION ──
+function pblOpenAcc(n) {
+  for(var i=1;i<=4;i++){
+    var body=document.getElementById('pacc-body-'+i);
+    var chev=document.getElementById('pacc-chev-'+i);
+    var acc=document.getElementById('pacc-'+i);
+    if(!body||!chev||!acc) continue;
+    if(i===n){
+      body.style.display='';
+      chev.className='ti ti-chevron-up';
+      acc.classList.add('open');
+    } else {
+      body.style.display='none';
+      chev.className='ti ti-chevron-down';
+      acc.classList.remove('open');
+    }
+  }
+}
+function pblToggleAcc(n) {
+  var body=document.getElementById('pacc-body-'+n);
+  var acc=document.getElementById('pacc-'+n);
+  if(!body) return;
+  var isOpen = body.style.display!=='none';
+  if(isOpen) { body.style.display='none'; acc.classList.remove('open'); document.getElementById('pacc-chev-'+n).className='ti ti-chevron-down'; }
+  else { pblOpenAcc(n); }
+}
+
+// ── NEXT / BACK ──
+function pblNext(step) {
+  if(!pblValidateStep(step)) return;
+  pblUpdateReview();
+  pblOpenAcc(step+1);
+}
+
+// ── MULTISELECT ──
+var _pblMsSelected = [];
+function pblMsToggle() {
+  var dd=document.getElementById('pbl-ms-dd');
+  dd.classList.toggle('open');
+}
+function pblMsSelect(val) {
+  var idx=_pblMsSelected.indexOf(val);
+  if(idx>-1){ _pblMsSelected.splice(idx,1); }
+  else { _pblMsSelected.push(val); }
+  pblMsRenderTags();
+  // Update checkmarks
+  document.querySelectorAll('.pbl-ms-opt').forEach(function(opt){
+    var chk=opt.querySelector('.ti-check');
+    if(chk) chk.style.display = opt.textContent.trim().startsWith(val) ? '' : chk.style.display;
+  });
+  document.querySelectorAll('.pbl-ms-opt').forEach(function(opt){
+    var txt=opt.childNodes[0].textContent.trim();
+    var chk=opt.querySelector('i');
+    if(chk) chk.style.display=_pblMsSelected.indexOf(txt)>-1?'':'none';
+    opt.classList.toggle('sel',_pblMsSelected.indexOf(txt)>-1);
+  });
+}
+function pblMsRemove(val) {
+  _pblMsSelected=_pblMsSelected.filter(function(v){return v!==val;});
+  pblMsRenderTags();
+}
+function pblMsRenderTags() {
+  var container=document.getElementById('pbl-ms-tags');
+  if(!container) return;
+  container.innerHTML=_pblMsSelected.map(function(v){
+    return '<span class="pbl-ms-tag">'+v+'<button onclick="event.stopPropagation();pblMsRemove(\''+v+'\')" class="pbl-ms-tag-x"><i class="ti ti-x"></i></button></span>';
+  }).join('');
+  if(_pblMsSelected.length>0){
+    var pmErr=document.getElementById('pbl-err-pm');
+    if(pmErr) pmErr.classList.remove('pbl-field-err');
+  }
+  pblSyncPreview();
+  pblValidate();
+}
+
+// ── PREVIEW SYNC ──
+function pblSyncPreview() {
+  var amt=parseFloat((document.getElementById('pbl-amount')||{}).value)||0;
+  var curr=((document.getElementById('pbl-currency')||{}).value||'AUD').split(' ')[0];
+  var desc=((document.getElementById('pbl-desc')||{}).value||'').trim();
+  var amtStr=curr+' '+amt.toFixed(2);
+  var amtEl=document.getElementById('pv-amount'); if(amtEl) amtEl.textContent=amtStr;
+  var descEl=document.getElementById('pv-desc'); if(descEl) descEl.textContent=desc||'—';
+  var payBtn=document.getElementById('pv-pay-btn'); if(payBtn) payBtn.textContent='Pay '+amtStr;
+}
+
+// ── REVIEW UPDATE ──
+function pblUpdateReview() {
+  pblSyncPreview();
+  var amt=parseFloat((document.getElementById('pbl-amount')||{}).value)||0;
+  var curr=((document.getElementById('pbl-currency')||{}).value||'AUD').split(' ')[0];
+  var desc=((document.getElementById('pbl-desc')||{}).value||'—').trim();
+  var fname=((document.getElementById('pbl-fname')||{}).value||'').trim();
+  var lname=((document.getElementById('pbl-lname')||{}).value||'').trim();
+  var email=((document.getElementById('pbl-email')||{}).value||'—').trim();
+  var expiry=((document.getElementById('pbl-expiry')||{}).value||'—');
+  var uses=(document.getElementById('pbl-uses')||{}).value==='multiple'?'Multiple use':'Single use';
+  var theme=((document.getElementById('pbl-theme')||{}).options||[])[((document.getElementById('pbl-theme')||{}).selectedIndex||0)];
+  function s(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+  s('rv-amount',curr+' '+amt.toFixed(2));
+  s('rv-desc',desc);
+  s('rv-methods',_pblMsSelected.length?_pblMsSelected.join(', '):'—');
+  s('rv-name',(fname||lname)?(fname+' '+lname).trim():'—');
+  s('rv-email',email);
+  s('rv-expiry',expiry!=='—'?expiry:'—');
+  s('rv-uses',uses);
+  s('rv-theme',theme?theme.text:'Verifone Default');
+}
+
+// ── VALIDATE ──
+function pblValidate() {
+  var amt=parseFloat((document.getElementById('pbl-amount')||{}).value)||0;
+  var desc=((document.getElementById('pbl-desc')||{}).value||'').trim();
+  var email=((document.getElementById('pbl-email')||{}).value||'').trim();
+  var expiry=((document.getElementById('pbl-expiry')||{}).value||'').trim();
+  var valid=amt>0&&desc!==''&&email!==''&&expiry!==''&&_pblMsSelected.length>0;
+  ['pbl-footer-submit-btn','pbl-submit-btn'].forEach(function(id){
+    var btn=document.getElementById(id);
+    if(btn){btn.disabled=!valid;btn.style.opacity=valid?'1':'.4';btn.style.cursor=valid?'pointer':'not-allowed';}
+  });
+}
+function pblValidateStep(step) {
+  // Clear errors for this step
+  document.querySelectorAll('#pacc-body-'+step+' [id^="pbl-err-"]').forEach(function(el){el.classList.remove('pbl-field-err');});
+  var errors=[];
+  if(step===1){
+    if((parseFloat((document.getElementById('pbl-amount')||{}).value)||0)<=0){document.getElementById('pbl-err-amount').classList.add('pbl-field-err');errors.push(1);}
+    if(!((document.getElementById('pbl-desc')||{}).value||'').trim()){document.getElementById('pbl-err-desc').classList.add('pbl-field-err');errors.push(1);}
+    if(_pblMsSelected.length===0){document.getElementById('pbl-err-pm').classList.add('pbl-field-err');errors.push(1);}
+  }
+  if(step===2){
+    if(!((document.getElementById('pbl-fname')||{}).value||'').trim()){document.getElementById('pbl-err-fname').classList.add('pbl-field-err');errors.push(2);}
+    if(!((document.getElementById('pbl-lname')||{}).value||'').trim()){document.getElementById('pbl-err-lname').classList.add('pbl-field-err');errors.push(2);}
+    if(!((document.getElementById('pbl-email')||{}).value||'').trim()){document.getElementById('pbl-err-email').classList.add('pbl-field-err');errors.push(2);}
+  }
+  if(step===3){
+    if(!((document.getElementById('pbl-expiry')||{}).value||'').trim()){document.getElementById('pbl-err-expiry').classList.add('pbl-field-err');errors.push(3);}
+  }
+  return errors.length===0;
+}
+function pblClearFieldErr(input) {
+  var el=input.closest?input.closest('[id^="pbl-err-"]'):(function(){var n=input.parentElement;while(n){if(n.id&&n.id.startsWith('pbl-err-'))return n;n=n.parentElement;}})();
+  if(el) el.classList.remove('pbl-field-err');
+}
+
+// ── DELIVERY SELECTION ──
+function pblSelectDelivery(row) {
+  document.querySelectorAll('.pbl-pm-row').forEach(function(r){r.classList.remove('sel');r.querySelector('.pbl-pm-radio').innerHTML='';});
+  row.classList.add('sel');
+  row.querySelector('.pbl-pm-radio').innerHTML='<div class="pbl-pm-radio-dot"></div>';
+}
+
+// ── SUBMIT ──
+function pblSubmit() {
+  var amt=(document.getElementById('pbl-amount')||{}).value||'0.00';
+  var curr=((document.getElementById('pbl-currency')||{}).value||'AUD').split(' ')[0];
+  var desc=(document.getElementById('pbl-desc')||{}).value||'—';
+  var ref=((document.getElementById('pbl-ref')||{}).value||'').trim()||'—';
+  var fname=(document.getElementById('pbl-fname')||{}).value||'';
+  var lname=(document.getElementById('pbl-lname')||{}).value||'';
+  var email=(document.getElementById('pbl-email')||{}).value||'—';
+  var expiry=(document.getElementById('pbl-expiry')||{}).value||'';
+  var pm=(_pblMsSelected||[]).join(', ')||'—';
+  function randHex(n){var s='';while(s.length<n)s+=Math.random().toString(16).slice(2);return s.slice(0,n);}
+  var url='https://checkout.vficloud.net/v2/checkout/'+randHex(8)+'-'+randHex(4)+'-49f7-a30b-'+randHex(12);
+  var expiryStr=expiry?(function(){var d=new Date(expiry);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' 18:00';})():'—';
+  document.getElementById('pbl-conf-url').textContent=url;
+  document.getElementById('pbl-conf-expiry').textContent='Expires '+expiryStr;
+  document.getElementById('pbl-conf-email').textContent=email;
+  document.getElementById('pbl-conf-amount').textContent=curr+' '+parseFloat(amt).toFixed(2);
+  document.getElementById('pbl-conf-desc').textContent=desc;
+  document.getElementById('pbl-conf-ref').textContent=ref;
+  document.getElementById('pbl-conf-customer').textContent=(fname||lname)?(fname+' '+lname).trim():'—';
+  document.getElementById('pbl-conf-pm').textContent=pm;
+  var copyBtn=document.getElementById('pbl-conf-copy-btn');
+  if(copyBtn) copyBtn.dataset.url=url;
+  pblGenerateQR(url);
+  var stack=document.getElementById('pbl-acc-stack');
+  var panel=document.getElementById('pbl-success-panel');
+  if(stack) stack.style.display='none';
+  if(panel){ panel.style.display='flex'; }
+  var leftPanel=document.getElementById('pbl-left-panel');
+  if(leftPanel) leftPanel.scrollTop=0;
+  var ids={'pbl-footer-cancel-btn':'none','pbl-footer-draft-btn':'none','pbl-footer-submit-btn':'none','pbl-footer-return-btn':'flex','pbl-footer-another-btn':''};
+  Object.keys(ids).forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=ids[id];});
+}
+
+function pblCopyLink() {
+  var btn=document.getElementById('pbl-conf-copy-btn');
+  var url=btn?(btn.dataset.url||document.getElementById('pbl-conf-url').textContent):'';
+  if(url&&navigator.clipboard){
+    navigator.clipboard.writeText(url).then(function(){
+      var orig=btn.innerHTML;
+      btn.innerHTML='<i class="ti ti-check" style="font-size:11px"></i> Copied!';
+      btn.style.background='var(--gr)';
+      setTimeout(function(){btn.innerHTML=orig;btn.style.background='';},2000);
+    });
+  }
+}
+function pblResendLink(btn) {
+  var orig=btn.innerHTML;
+  btn.innerHTML='<i class="ti ti-check" style="font-size:12px"></i> Sent!';
+  btn.disabled=true;btn.style.color='var(--gr)';btn.style.borderColor='var(--gr)';
+  setTimeout(function(){btn.innerHTML=orig;btn.disabled=false;btn.style.color='';btn.style.borderColor='';},2500);
+}
+function pblCreateAnother() {
+  var stack=document.getElementById('pbl-acc-stack');
+  var panel=document.getElementById('pbl-success-panel');
+  if(stack) stack.style.display='flex';
+  if(panel) panel.style.display='none';
+  ['pbl-amount','pbl-desc','pbl-ref','pbl-tax','pbl-fname','pbl-lname','pbl-email','pbl-expiry'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  _pblMsSelected=[];
+  pblMsRenderTags();
+  var ids={'pbl-footer-cancel-btn':'','pbl-footer-draft-btn':'','pbl-footer-submit-btn':'','pbl-footer-return-btn':'none','pbl-footer-another-btn':'none'};
+  Object.keys(ids).forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=ids[id];});
+  var sb=document.getElementById('pbl-footer-submit-btn');if(sb){sb.disabled=true;sb.style.opacity='.4';sb.style.cursor='not-allowed';}
+  pblOpenAcc(1);
+  pblValidate();
+}
+
+// ── COPY ROW ──
+function pblCopyRowLink(btn, url) {
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(function(){
+      var orig=btn.innerHTML;
+      btn.innerHTML='<i class="ti ti-check" style="font-size:11px"></i> Copied!';
+      btn.classList.add('copied');
+      setTimeout(function(){btn.innerHTML=orig;btn.classList.remove('copied');},2000);
+    });
+  }
+}
+
+// ── QR CODE ──
+function pblGenerateQR(url) {
+  var container=document.getElementById('pbl-qr-code');
+  if(!container) return;
+  container.innerHTML='';
+  if(typeof QRCode==='undefined'){container.innerHTML='<div style="width:120px;height:120px;background:var(--n100);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--n400)">QR unavailable</div>';return;}
+  new QRCode(container,{text:url,width:120,height:120,colorDark:'#0a0a0a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}
+
+// ── MOBILE PREVIEW ──
+function pblOpenMobilePreview() {
+  var amt=(document.getElementById('pbl-conf-amount')||{}).textContent||'AUD 0.00';
+  var desc=(document.getElementById('pbl-conf-desc')||{}).textContent||'—';
+  var mpAmt=document.getElementById('mp-amount'); if(mpAmt) mpAmt.textContent=amt;
+  var mpDesc=document.getElementById('mp-desc'); if(mpDesc) mpDesc.textContent=desc;
+  var mpBtn=document.getElementById('mp-pay-btn'); if(mpBtn) mpBtn.textContent='Pay '+amt;
+  var modal=document.getElementById('pbl-mobile-preview');
+  if(modal) modal.style.display='flex';
+}
+document.addEventListener('click',function(e){
+  var modal=document.getElementById('pbl-mobile-preview');
+  if(modal&&e.target===modal) modal.style.display='none';
+  var dd=document.getElementById('pbl-ms-dd');
+  if(dd&&!dd.contains(e.target)&&!document.getElementById('pbl-ms-wrap').contains(e.target)) dd.classList.remove('open');
+});
+</script>
+</body>
+</html>
